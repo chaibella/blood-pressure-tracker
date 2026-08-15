@@ -1,0 +1,9 @@
+[project]
+name = "blood-pressure-tracker"
+version = "0.1.0"
+description = "Track blood pressure readings over time."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi[standard]>=0.128.8",
+]
