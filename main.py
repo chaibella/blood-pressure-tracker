@@ -1,8 +1,12 @@
 import os
+from datetime import datetime
+from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from pydantic import BaseModel
 from supabase import create_client
+
 
 app = FastAPI()
 
@@ -14,15 +18,39 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
 supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
+
+class BloodPressureReading(BaseModel):
+    systolic: int
+    diastolic: int
+    pulse: Optional[int] = None
+
+
+class StoredBloodPressureReading(BaseModel):
+    id: int
+    created_at: datetime
+    systolic: int
+    diastolic: int
+    pulse: Optional[int] = None
+
+
 @app.get("/")
-def root():
+def root() -> dict[str, str]:
     return {"message": "Hello, Blood Pressure Tracker!"}
 
+
 @app.get("/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
+
 @app.get("/readings")
-def readings():
+def readings() -> list[dict]:
     response = supabase.table("blood_pressure").select("*").execute()
     return response.data
+
+
+@app.post("/readings")
+def create_reading(reading: BloodPressureReading) -> StoredBloodPressureReading:
+    response = supabase.table("blood_pressure").insert(reading.model_dump()).execute()
+    stored_reading = StoredBloodPressureReading(**response.data[0])
+    return stored_reading
