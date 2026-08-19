@@ -44,9 +44,10 @@ def health() -> dict[str, str]:
 
 
 @app.get("/readings")
-def readings() -> list[dict]:
+def readings() -> list[StoredBloodPressureReading]:
     response = supabase.table("blood_pressure").select("*").execute()
-    return response.data
+    stored_readings = [StoredBloodPressureReading(**v) for v in response.data]
+    return stored_readings
 
 
 @app.post("/readings")
