@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from supabase import create_client
 
@@ -48,6 +48,17 @@ def readings() -> list[StoredBloodPressureReading]:
     response = supabase.table("blood_pressure").select("*").execute()
     stored_readings = [StoredBloodPressureReading(**v) for v in response.data]
     return stored_readings
+
+
+@app.get("/readings/{id}")
+def readings(id: int) -> StoredBloodPressureReading:
+    response = supabase.table("blood_pressure").select("*").eq("id", id).execute()
+
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Reading not found")
+
+    stored_reading = StoredBloodPressureReading(**response.data[0])
+    return stored_reading
 
 
 @app.post("/readings")
