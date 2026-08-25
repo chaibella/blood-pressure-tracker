@@ -6,5 +6,18 @@
   <body>
     <h1>Blood Pressure Tracker</h1>
     <p>App is running.</p>
+    <div id="readings"></div>
+    <script>
+      const readingsDiv = document.getElementById("readings");
+      fetch("/readings")
+        .then((response) => response.json())
+        .then((jsonData) =>
+          jsonData.forEach((reading) => {
+            const p = document.createElement("p");
+            p.innerText = `${reading.systolic} / ${reading.diastolic} - Pulse: ${reading.pulse}`;
+            readingsDiv.appendChild(p);
+          }),
+        );
+    </script>
   </body>
 </html>
