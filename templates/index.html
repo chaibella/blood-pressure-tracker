@@ -22,13 +22,29 @@
         }
       }
 
+      function assignColor(element, stage) {
+        if (stage === "Normal") {
+          element.style.color = "green";
+        } else if (stage === "Elevated") {
+          element.style.color = "orange";
+        } else if (stage === "Stage 1") {
+          element.style.color = "darkorange";
+        } else if (stage === "Stage 2") {
+          element.style.color = "red";
+        }
+      }
+
       fetch("/readings")
         .then((response) => response.json())
         .then((jsonData) =>
           jsonData.forEach((reading) => {
             const p = document.createElement("p");
             const stage = classifyReading(reading.systolic, reading.diastolic);
-            p.innerText = `${reading.systolic} / ${reading.diastolic} - Pulse: ${reading.pulse} - ${stage}`;
+            const stageSpan = document.createElement("span");
+            stageSpan.innerText = stage;
+            p.innerText = `${reading.systolic} / ${reading.diastolic} - Pulse: ${reading.pulse} - `;
+            p.appendChild(stageSpan);
+            assignColor(stageSpan, stage);
             readingsDiv.appendChild(p);
           }),
         );
