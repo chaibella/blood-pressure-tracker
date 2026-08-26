@@ -9,12 +9,26 @@
     <div id="readings"></div>
     <script>
       const readingsDiv = document.getElementById("readings");
+
+      function classifyReading(systolic, diastolic) {
+        if (systolic >= 140 || diastolic >= 90) {
+          return "Stage 2";
+        } else if (systolic >= 130 || diastolic >= 80) {
+          return "Stage 1";
+        } else if (systolic >= 120) {
+          return "Elevated";
+        } else {
+          return "Normal";
+        }
+      }
+
       fetch("/readings")
         .then((response) => response.json())
         .then((jsonData) =>
           jsonData.forEach((reading) => {
             const p = document.createElement("p");
-            p.innerText = `${reading.systolic} / ${reading.diastolic} - Pulse: ${reading.pulse}`;
+            const stage = classifyReading(reading.systolic, reading.diastolic);
+            p.innerText = `${reading.systolic} / ${reading.diastolic} - Pulse: ${reading.pulse} - ${stage}`;
             readingsDiv.appendChild(p);
           }),
         );
